@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://darshan-ink-pen.vercel.app/sitemap.xml
+Sitemap: https://ink-pen-portfolio.vercel.app/sitemap.xml
