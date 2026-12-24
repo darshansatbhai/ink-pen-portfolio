@@ -175,6 +175,11 @@ header nav a:hover::after,header nav a.on::after{transform:none}
 #mobNav{position:fixed;left:16px;right:16px;top:64px;z-index:39;background:rgba(255,253,247,.97);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;padding:12px;display:none;flex-wrap:wrap;gap:8px;justify-content:center;box-shadow:0 20px 40px -16px rgba(26,31,92,.28)}
 #mobNav.open{display:flex}
 #mobNav a{padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:600;color:var(--ink)}
+#mobNav .mob-pal{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;border:1px solid var(--ink);background:transparent;font-family:"IT",sans-serif;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;transition:background .25s,color .25s}
+#mobNav .mob-pal:active{background:var(--ink);color:#fff}
+#mobNav .mob-pal svg{width:14px;height:14px;flex:none}
+html:is([data-theme="dark"],[data-theme="oled"]) #mobNav .mob-pal{background:transparent;color:var(--ink);border-color:var(--ink)}
+html[data-theme="sepia"] #mobNav .mob-pal{background:transparent;color:var(--ink);border-color:var(--ink)}
 
 section{position:relative;z-index:2;min-height:100vh;min-height:100svh}
 .wrap{max-width:1180px;width:100%;margin:0 auto;padding:0 48px}
@@ -843,6 +848,7 @@ html[data-theme="sepia"] .pal-item.on{background:rgba(75,46,26,.1)}
 </header>
 <div id="mobNav" aria-label="Mobile navigation">
   <a href="#about">About</a><a href="#journey">Journey</a><a href="#process">Process</a><a href="#work">Work</a><a href="#desk">Desk</a><a href="./Darshan_Fresher_Resume.pdf" target="_blank" rel="noopener">Resume &#8599;</a>
+  <button class="mob-pal" id="mobPal" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.6 4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Quick actions</span></button>
 </div>
 
 <nav id="lgDock" aria-label="Quick navigation">
@@ -2352,7 +2358,7 @@ function copyEmailAddr(){
 }
 const PAL=(()=>{
   const el=document.createElement('div');el.id='pal';el.setAttribute('aria-hidden','true');
-  el.innerHTML=`<div class="pal-sheet" role="dialog" aria-modal="true" aria-label="Quick actions"><div class="pal-top"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.6 4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="palInput" type="text" placeholder="Search sections, projects, actions…" autocomplete="off" spellcheck="false" aria-label="Search quick actions"><kbd>ESC</kbd></div><ul id="palList" role="listbox" aria-label="Quick actions"></ul><div class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span>Tip: shake your phone hard or type “ink” for a secret</span></div></div>`;
+  el.innerHTML=`<div class="pal-sheet" role="dialog" aria-modal="true" aria-label="Quick actions"><div class="pal-top"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.6 4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="palInput" type="text" placeholder="Search actions, projects…" autocomplete="off" spellcheck="false" aria-label="Search quick actions"><kbd>ESC</kbd></div><ul id="palList" role="listbox" aria-label="Quick actions"></ul><div class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span>Tip: shake your phone hard or type “ink” for a secret</span></div></div>`;
   document.body.appendChild(el);
   const input=el.querySelector('#palInput'),list=el.querySelector('#palList');
   const acts=[
@@ -2412,6 +2418,11 @@ const PAL=(()=>{
   });
   const pb=$('#palBtn');
   if(pb){pb.textContent=/Mac|iPhone|iPad/.test(navigator.platform||'')?'⌘K':'Ctrl K';pb.addEventListener('click',()=>{HAPTIC.fire('palette');open?close():openPal()})}
+  const mp=$('#mobPal');
+  if(mp)mp.addEventListener('click',()=>{
+    const mn=$('#mobNav'),mt=$('#mobTog');mn.classList.remove('open');if(mt){mt.textContent='Menu';mt.setAttribute('aria-expanded','false')}
+    HAPTIC.fire('palette');openPal();
+  });
   return {open:openPal,close};
 })();
 applyTheme(getTheme());
