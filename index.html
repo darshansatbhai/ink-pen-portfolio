@@ -351,6 +351,7 @@ section{position:relative;z-index:2;min-height:100vh;min-height:100svh}
 .tags{display:flex;justify-content:space-between;gap:18px;margin-top:76px;min-height:270px}
 .tg{position:relative;flex:1;max-width:160px;transform-origin:50% -46px;opacity:0;transform:translateY(-30px) rotate(0)}
 .tg.in{opacity:1;animation:swing 2.6s cubic-bezier(.3,.6,.4,1) both}
+.tags.gyro-on .tg.in{animation:none;opacity:1;transform:rotate(var(--rest))}
 @keyframes swing{0%{opacity:0;transform:translateY(-40px) rotate(0)}12%{opacity:1;transform:translateY(0) rotate(var(--a))}30%{transform:rotate(calc(var(--a)*-.6))}48%{transform:rotate(calc(var(--a)*.36))}66%{transform:rotate(calc(var(--a)*-.18))}84%{transform:rotate(calc(var(--a)*.08))}100%{transform:rotate(var(--rest))}}
 .tg:hover .card{transform:rotate(calc(var(--rest)*-2)) translateY(-4px)}
 .tg .str{position:absolute;left:50%;top:-46px;width:1.4px;height:52px;background:rgba(26,31,92,.75)}
@@ -363,6 +364,10 @@ section{position:relative;z-index:2;min-height:100vh;min-height:100svh}
 .tg b{display:block;font-family:"CB";font-weight:400;font-size:29px;white-space:nowrap;color:var(--ink);line-height:1}
 .tg small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:8px}
 .desknote{font-family:"CB";font-size:20px;color:var(--mute);margin-top:20px;text-align:center}
+.gyro-btn{display:none;margin:14px auto 0;align-items:center;justify-content:center;gap:8px;padding:9px 17px;border-radius:999px;border:1.5px solid var(--line);background:rgba(255,255,255,.82);font-family:"IT",sans-serif;font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer;transition:border-color .25s,transform .25s,background .25s}
+.gyro-btn.show{display:inline-flex}
+.gyro-btn:hover{border-color:var(--ink);transform:translateY(-1px)}
+.gyro-btn svg{width:15px;height:15px;flex:none}
 .toolbox{margin-top:34px;background:#FFFDF7;border:1px solid var(--line);border-radius:8px;padding:24px 28px;box-shadow:0 20px 44px -30px rgba(40,30,10,.35);display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
 .tb-col h4{font-family:"CB";font-size:24px;font-weight:400;color:var(--ink);margin-bottom:10px;border-bottom:1.5px solid rgba(165,29,36,.18);padding-bottom:4px}
 .tb-col div{display:flex;flex-wrap:wrap;gap:6px}
@@ -704,6 +709,8 @@ html[data-theme="sepia"] #wOut{fill:var(--ink)}
 html[data-theme="sepia"] #word .fl{stroke:var(--ink)}
 html[data-theme="sepia"] #trail{stroke:var(--ink)}
 html[data-theme="sepia"] #nibCur svg{filter:sepia(.35) drop-shadow(0 2px 3px rgba(0,0,0,.32))}
+html[data-theme="sepia"] .gyro-btn{background:var(--panel2)}
+html:is([data-theme="dark"],[data-theme="oled"]) .gyro-btn{background:var(--panel2);color:var(--ink);border-color:var(--line)}
 html:is([data-theme="dark"],[data-theme="oled"]){--tear1:#161A2E;--tear2:#0F1220;--spill:#080B20;--spill2:#2A3ED0;--spill3:#03040D}
 html[data-theme="oled"]{--bg:#000;--paper:#07080C;--panel:#0B0C12;--panel2:#14161F;--line:#272B3D;--tape:rgba(230,190,106,.2);--tear1:#0A0B10;--tear2:#040507;--spill:#000;--spill2:#1B2AB8;--spill3:#000}
 html[data-theme="oled"] body{background:#000}
@@ -963,6 +970,7 @@ html.nib-on #nibCur{display:block}
   <h2 class="hand" data-write>The tools I write with.</h2>
   <div class="tags" id="tags"></div>
   <p class="desknote">Hover a tag. They're hanging on the same ink line you've been scrolling along.</p>
+  <button class="gyro-btn" id="gyroBtn" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.8" width="10" height="18.4" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 8.5c-1 2.2-1 4.8 0 7M21 8.5c1 2.2 1 4.8 0 7M1 6c-1.6 3.7-1.6 8.3 0 12M23 6c1.6 3.7 1.6 8.3 0 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Shake cards with phone</span></button>
   <div class="toolbox" id="toolbox"></div>
 </div></section>
 
@@ -1900,7 +1908,7 @@ document.addEventListener('click',e=>{
 });
 let curL=0;const secs=['about','journey','process','work','desk','contact'].map(id=>$('#'+id));
 function frame(){
-  const now=performance.now(),dt=Math.min(.05,(now-lastNow)/1000);lastNow=now;if(workVisible)railTick(dt);stepPtr(now);
+  const now=performance.now(),dt=Math.min(.05,(now-lastNow)/1000);lastNow=now;if(workVisible)railTick(dt);stepPtr(now);swingTick(dt);
   if(fine&&Math.abs(sTarget-sCur)>.5){sCur+=(sTarget-sCur)*.085;ownScroll=true;scrollTo(0,sCur)}
   $('#hdr').classList.toggle('sc',scrollY>30);
   const ctVis=$('#contact').getBoundingClientRect().top<innerHeight*.75;
@@ -2095,6 +2103,98 @@ function tearPage(onMid,onDone){
   document.addEventListener('pointerleave',()=>{shown=false;el.classList.remove('show')});
   addEventListener('blur',()=>{shown=false;el.classList.remove('show')});
 })();
+/* ---------- hanging desk cards driven by phone motion ---------- */
+const GYRO=(()=>{
+  const tagsEl=$('#tags'),btn=$('#gyroBtn');
+  if(!tagsEl)return {tick(){},activate(){},kick(){},reset(){}};
+  const cards=[...tagsEl.querySelectorAll('.tg')].map((el,i)=>({el,rest:parseFloat(el.style.getPropertyValue('--rest'))||0,x:0,vx:0,bob:0,bobV:0,spring:21+(i%4)*1.7,damp:1.3+(i%3)*.14,lean:12.5+(i%3)*2.4,gain:.8+(i%5)*.09,last:''}));
+  const coarse=matchMedia('(pointer:coarse)').matches;
+  const needPerm=(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function')||(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function');
+  let active=false,visible=true,tilt=0,tiltS=0,dirty=true,awake=false,lastOrient=0,mInit=false,mgx=0,mgy=0,mgz=0,shakeCool=0;
+  if('IntersectionObserver' in window){new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)dirty=true},{rootMargin:'120px'}).observe($('#desk'))}
+  const label=btn?btn.querySelector('span'):null;
+  function showBtn(){if(btn){btn.hidden=false;btn.classList.add('show')}}
+  function hideBtn(){if(btn){btn.hidden=true;btn.classList.remove('show')}}
+  function activate(msg){
+    if(active)return;active=true;tagsEl.classList.add('gyro-on');hideBtn();dirty=true;
+    if(msg)showToast('Phone shake on — tilt or shake to swing the cards');
+  }
+  function kick(strength=1){cards.forEach((c,i)=>{c.vx+=(88+((i%3)-1)*9)*strength*c.gain;c.bobV+=28*strength*c.gain});dirty=true;awake=true}
+  function onOrient(e){
+    if(!e||typeof e.gamma!=='number'||!isFinite(e.gamma))return;
+    if(!active){if(needPerm)return;activate(false)}
+    lastOrient=performance.now();
+    tilt=clamp(e.gamma/24,-1,1);
+    dirty=true;
+  }
+  function onMotion(e){
+    if(!e)return;
+    let x=null,y=null,z=null;
+    if(e.acceleration&&e.acceleration.x!=null){x=e.acceleration.x;y=e.acceleration.y;z=e.acceleration.z}
+    else if(e.accelerationIncludingGravity&&e.accelerationIncludingGravity.x!=null){
+      const g=e.accelerationIncludingGravity;
+      if(!mInit){mgx=g.x;mgy=g.y;mgz=g.z||0;mInit=true}
+      mgx+=(g.x-mgx)*.12;mgy+=(g.y-mgy)*.12;mgz+=((g.z||0)-mgz)*.12;
+      x=g.x-mgx;y=g.y-mgy;z=(g.z||0)-mgz;
+      if(lastOrient===0&&performance.now()>800)tilt=clamp(g.x/6.5,-1,1);
+    }else return;
+    if(!active){if(needPerm)return;activate(false)}
+    if(x==null||!isFinite(x)||y==null||!isFinite(y))return;
+    const ax=clamp(x,-24,24),ay=clamp(y,-24,24),az=z==null?0:clamp(z,-24,24);
+    const now=performance.now();
+    if(Math.abs(ax)>.7||Math.abs(ay)>.7||Math.abs(az)>3){
+      if(now-shakeCool>16){
+        shakeCool=now;
+        for(const c of cards){
+          c.vx+=ax*.4*c.gain*c.spring/22;
+          c.bobV+=ay*.95*c.gain;
+          if(az>6||az<-6)c.bobV+=az*.3*c.gain;
+        }
+        dirty=true;
+      }
+    }
+  }
+  addEventListener('deviceorientation',onOrient,{passive:true});
+  addEventListener('devicemotion',onMotion,{passive:true});
+  const touch=coarse||navigator.maxTouchPoints>0||'ontouchstart' in window;
+  if((needPerm&&touch)||coarse){showBtn();if(label)label.textContent=needPerm?'Enable phone shake':'Shake cards with phone'}
+  if(btn)btn.addEventListener('click',()=>{
+    HAPTIC.fire('tap');
+    if(!needPerm){activate(true);kick(1);return}
+    const reqs=[];
+    try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function')reqs.push(DeviceOrientationEvent.requestPermission())}catch(_){}
+    try{if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function')reqs.push(DeviceMotionEvent.requestPermission())}catch(_){}
+    Promise.all(reqs).then(res=>{
+      if(res.some(r=>r==='granted')){activate(true);kick(1)}
+      else if(label)label.textContent='Motion blocked — allow motion in browser settings';
+    }).catch(()=>{if(label)label.textContent='Tap again to allow phone motion'});
+  });
+  function tick(dt){
+    if(!active||!visible)return;
+    if(!dirty&&!awake)return;
+    const h=Math.min(dt||.016,.045);
+    tiltS+=(tilt-tiltS)*Math.min(1,h*10);
+    awake=false;
+    for(const c of cards){
+      const lean=tiltS*c.lean;
+      c.vx+=(-c.spring*(c.x-lean)-c.damp*c.vx)*h;
+      c.x+=c.vx*h;
+      if(c.x>46){c.x=46;if(c.vx>0)c.vx*=-.35}
+      else if(c.x<-46){c.x=-46;if(c.vx<0)c.vx*=-.35}
+      c.bobV+=(-62*c.bob-5.4*c.bobV)*h;
+      c.bob+=c.bobV*h;
+      if(c.bob>16){c.bob=16;if(c.bobV>0)c.bobV*=-.3}
+      else if(c.bob<-16){c.bob=-16;if(c.bobV<0)c.bobV*=-.3}
+      const calm=Math.abs(c.x-lean)<.08&&Math.abs(c.vx)<.06&&Math.abs(c.bob)<.06&&Math.abs(c.bobV)<.06&&Math.abs(tiltS-tilt)<.01;
+      if(!calm)awake=true;
+      const tr=`translate3d(0,${c.bob.toFixed(2)}px,0) rotate(${(c.rest+c.x).toFixed(2)}deg)`;
+      if(tr!==c.last){c.last=tr;c.el.style.transform=tr}
+    }
+    dirty=awake;
+  }
+  return {tick,activate,kick,reset(){tilt=0;tiltS=0;cards.forEach(c=>{c.x=c.vx=c.bob=c.bobV=0;c.last='';c.el.style.transform=''});dirty=true}};
+})();
+function swingTick(dt){GYRO.tick(dt)}
 applyTheme(getTheme());
 moveDockInd($('#lgDock a.on'));
 ptrCountEl.textContent='#'+String(ptrState.count).padStart(2,'0');
